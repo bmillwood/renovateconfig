@@ -6,6 +6,9 @@ on:
       dryRun:
         type: boolean
         default: false
+      repositories:
+        type: string
+        required: false
   pull_request:
     paths:
     - .github/workflows/renovate.yml
@@ -16,30 +19,21 @@ jobs:
   upgrade-dependencies:
     permissions:
       id-token: write
-    strategy:
-      fail-fast: false
-      matrix:
-        repo:
-          - ${{ github.repository }}
-          - bmillwood/.github
-          - bmillwood/bluesky-tools
-          - bmillwood/freecell
-          - bmillwood/igzing
-          - bmillwood/nur-packages
-          - bmillwood/pointfree
-          - bmillwood/skerrible
     runs-on: ubuntu-latest
     env:
       DRY_RUN: ${{ inputs.dryRun || github.event_name == 'pull_request' }}
     steps:
+    - uses: actions/checkout@v7.0.1
     - uses: octo-sts/action@v1.1.1
       id: token
       with:
         domain: sts.rpm.cc
         scope: bmillwood
         identity: ${{ env.DRY_RUN == 'true' && 'renovate-dry-run' || 'renovate' }}
-    - uses: $/composite-actions/renovate
-      with:
-        token: ${{ steps.token.outputs.token }}
-        dry-run: ${{ env.DRY_RUN }}
-        repositories: ${{ matrix.repo }}
+    - shell: bash
+      run: ./renovate.sh
+      env:
+        RENOVATE_AUTODISCOVER: true
+        RENOVATE_AUTODISCOVER_FILTER: ${{ inputs.repositories }}
+        RENOVATE_TOKEN: ${{ steps.token.outputs.token }}
+        RENOVATE_DRY_RUN: ${{ env.DRY_RUN == 'true' && 'full' || 'null' }}

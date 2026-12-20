@@ -6,6 +6,7 @@ workflows:
     '.github/workflows/actionlint.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/renovate.yml':
+        - 'actions/checkout@v7.0.1'
         - 'octo-sts/action@v1.1.1'
     '.github/workflows/shellcheck.yml':
         - 'actions/checkout@v7.0.1'
