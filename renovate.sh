@@ -68,6 +68,12 @@ default RENOVATE_COMMIT_BODY '{{#each upgrades}}New-{{{datasource}}}-version: {{
 
 default RENOVATE_PR_HOURLY_LIMIT 0
 
+# Some repos have workflows that push follow-up commits to Renovate's branches,
+# e.g. to update hashes. Without this, Renovate would consider those branches
+# modified by someone else and stop rebasing them. Renovate's own commits are
+# made via the GitHub API, which gives them a different email, with an ID in.
+default RENOVATE_GIT_IGNORED_AUTHORS 'bmillwood-renovate[bot]@users.noreply.github.com'
+
 # Renovate's output in the container isn't a terminal, so it would otherwise
 # turn colour off, but the GitHub Actions log viewer renders it fine.
 if [[ -t 1 || -v GITHUB_ACTIONS ]]; then
